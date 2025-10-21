@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Forca PaGaMa</title>
+<style>
+  /* Importa a fonte Poppins do Google Fonts */
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+  /* ==================== ESTILO GERAL ==================== */
+  body {
+    background: #121212;
+    color: #eee;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: 3rem;
+    margin-bottom: 20px;
+    color: #bb86fc;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    text-shadow: 0 0 6px #bb86fcaa;
+  }
+
+  /* ==================== ESTRUTURA DA FORCA ==================== */
+  #hangman {
+    position: relative;
+    width: 200px;
+    height: 260px;
+    margin-bottom: 30px;
+  }
+
+  .line {
+    position: absolute;
+    background-color: #666;
+    border-radius: 3px;
+    transition: background-color 0.3s ease;
+  }
+
+  /* Base, poste, viga e corda da forca */
+  #base {
+    bottom: 0;
+    left: 20px;
+    width: 160px;
+    height: 10px;
+    background-color: #444;
+  }
+
+  #post {
+    bottom: 10px;
+    left: 60px;
+    width: 10px;
+    height: 190px;
+    background-color: #444;
+  }
+
+  #beam {
+    top: 0;
+    left: 60px;
+    width: 90px;
+    height: 10px;
+    background-color: #444;
+  }
+
+  #rope {
+    top: 10px;
+    left: 145px;
+    width: 5px;
+    height: 25px;
+    background-color: #444;
+  }
+
+  /* ==================== PARTES DO BONECO ==================== */
+
+  /* Cabeça */
+  #head {
+    top: 35px;
+    left: 122px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 4px solid #bb86fc;
+    display: none; /* Começa escondida */
+    position: absolute;
+    box-sizing: border-box;
+  }
+
+  /* Corpo */
+  #body {
+    top: 75px;
+    left: 141px;
+    width: 8px;
+    height: 60px;
+    background-color: #bb86fc;
+    display: none;
+    position: absolute;
+    border-radius: 3px;
+  }
+
+  /* Braços */
+  #leftArm, #rightArm {
+    background-color: #bb86fc;
+    position: absolute;
+    width: 40px;
+    height: 6px;
+    border-radius: 3px;
+    display: none;
+  }
+
+  #leftArm {
+    top: 85px;
+    left: 105px;
+    transform-origin: right center;
+    transform: rotate(-40deg);
+  }
+
+  #rightArm {
+    top: 85px;
+    left: 141px;
+    transform-origin: left center;
+    transform: rotate(40deg);
+  }
+
+  /* Pernas */
+  #leftLeg, #rightLeg {
+    background-color: #bb86fc;
+    position: absolute;
+    width: 6px;
+    height: 45px;
+    border-radius: 3px;
+    display: none;
+  }
+
+  #leftLeg {
+    top: 135px;
+    left: 135px;
+  }
+
+  #rightLeg {
+    top: 135px;
+    left: 150px;
+  }
+
+  /* ==================== PALAVRA E LETRAS ==================== */
+
+  #word {
+    font-size: 3rem;
+    letter-spacing: 0.3em;
+    margin-bottom: 20px;
+    color: #ddd;
+    user-select: none;
+  }
+
+  #letters {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 600px;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  /* Botões do teclado virtual */
+  #letters button {
+    background: #292929;
+    border: none;
+    border-radius: 8px;
+    color: #bb86fc;
+    font-weight: 700;
+    font-size: 1.2rem;
+    width: 45px;
+    height: 45px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.15s ease;
+    box-shadow: 0 2px 5px rgba(187, 134, 252, 0.5);
+    user-select: none;
+  }
+
+  #letters button:hover:not(:disabled) {
+    background: #bb86fc;
+    color: #121212;
+    transform: scale(1.1);
+  }
+
+  #letters button:disabled {
+    background: #555;
+    color: #999;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* ==================== INPUT PARA ADIVINHAR ==================== */
+
+  #guessBox {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  #guessInput {
+    background: #1e1e1e;
+    border: 2px solid #bb86fc;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 1.1rem;
+    color: #eee;
+    text-transform: uppercase;
+    outline: none;
+    width: 200px;
+  }
+
+  #guessButton {
+    background: #03dac5;
+    border: none;
+    border-radius: 8px;
+    color: #121212;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.3s ease;
+  }
+
+  #guessButton:hover {
+    background: #00c4ad;
+    transform: scale(1.05);
+  }
+
+  /* Mensagem de vitória/derrota */
+  #message {
+    margin-top: 30px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #03dac5;
+    min-height: 3em;
+    text-shadow: 0 0 10px #03dac5aa;
+  }
+
+  /* Ajustes para celulares */
+  @media (max-width: 480px) {
+    #word {
+      font-size: 2rem;
+      letter-spacing: 0.2em;
+    }
+    #letters button {
+      width: 38px;
+      height: 38px;
+      font-size: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <h1>Forca PaGaMa</h1>
+
+  <!-- Estrutura da forca -->
+  <div id="hangman">
+    <div id="base" class="line"></div>
+    <div id="post" class="line"></div>
+    <div id="beam" class="line"></div>
+    <div id="rope" class="line"></div>
+    <div id="head"></div>
+    <div id="body"></div>
+    <div id="leftArm"></div>
+    <div id="rightArm"></div>
+    <div id="leftLeg"></div>
+    <div id="rightLeg"></div>
+  </div>
+
+  <!-- Palavra oculta -->
+  <div id="word"></div>
+
+  <!-- Teclado virtual -->
+  <div id="letters"></div>
+
+  <!-- Campo de tentativa -->
+  <div id="guessBox">
+    <input type="text" id="guessInput" placeholder="Adivinhar palavra..." maxlength="15" />
+    <button id="guessButton">Tentar</button>
+  </div>
+
+  <!-- Mensagem final -->
+  <div id="message"></div>
+
+<script>
+  /* ==================== VARIÁVEIS E ELEMENTOS ==================== */
+
+  const palavras = ["PROGRAMACAO", "JAVASCRIPT", "FORCA", "HTML", "CSS", "COMPUTADOR", "DESENVOLVEDOR"];
+  const maxErros = 6; // número máximo de erros permitidos
+  let palavra = ""; // palavra sorteada
+  let palavraOculta = []; // array com "_" e letras acertadas
+  let erros = 0; // contador de erros
+  let letrasUsadas = new Set(); // armazena letras já tentadas
+
+  // Referências aos elementos do DOM
+  const wordDiv = document.getElementById("word");
+  const lettersDiv = document.getElementById("letters");
+  const messageDiv = document.getElementById("message");
+  const guessInput = document.getElementById("guessInput");
+  const guessButton = document.getElementById("guessButton");
+
+  /* ==================== FUNÇÕES PRINCIPAIS ==================== */
+
+  // Escolhe uma palavra aleatória da lista
+  function escolherPalavra() {
+    return palavras[Math.floor(Math.random() * palavras.length)];
+  }
+
+  // Reinicia o jogo
+  function resetarPartida() {
+    palavra = escolherPalavra();
+    palavraOculta = Array(palavra.length).fill("_");
+    erros = 0;
+    letrasUsadas.clear();
+    messageDiv.textContent = "";
+    lettersDiv.innerHTML = "";
+    guessInput.value = "";
+    guessInput.disabled = false;
+    guessButton.disabled = false;
+    atualizarPalavra();
+    criarTeclado();
+    esconderCorpo();
+  }
+
+  // Atualiza a exibição da palavra na tela
+  function atualizarPalavra() {
+    wordDiv.textContent = palavraOculta.join(" ");
+  }
+
+  // Cria o teclado com as letras A–Z
+  function criarTeclado() {
+    const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (let letra of letras) {
+      const button = document.createElement("button");
+      button.textContent = letra;
+      // Ao clicar, checa a letra
+      button.addEventListener("click", () => {
+        if (letrasUsadas.has(letra)) return; // ignora se já usada
+        letrasUsadas.add(letra);
+        button.disabled = true;
+        checarLetra(letra);
+      });
+      lettersDiv.appendChild(button);
+    }
+  }
+
+  // Mostra uma parte do corpo a cada erro
+  function mostrarParteCorpo() {
+    const partes = ["head","body","leftArm","rightArm","leftLeg","rightLeg"];
+    if (erros <= partes.length) {
+      document.getElementById(partes[erros - 1]).style.display = "block";
+    }
+  }
+
+  // Esconde todas as partes do boneco
+  function esconderCorpo() {
+    ["head","body","leftArm","rightArm","leftLeg","rightLeg"].forEach(id => {
+      document.getElementById(id).style.display = "none";
+    });
+  }
+
+  // Checa se a letra clicada existe na palavra
+  function checarLetra(letra) {
+    if (palavra.includes(letra)) {
+      // Substitui "_" pela letra correta
+      for (let i = 0; i < palavra.length; i++) {
+        if (palavra[i] === letra) palavraOculta[i] = letra;
+      }
+      atualizarPalavra();
+
+      // Verifica se ganhou
+      if (!palavraOculta.includes("_")) {
+        messageDiv.textContent = "🎉 Parabéns! Você ganhou!";
+        desabilitarTudo();
+        setTimeout(resetarPartida, 3000); // reinicia após 3 segundos
+      }
+    } else {
+      // Letra errada → incrementa erros
+      erros++;
+      mostrarParteCorpo();
+      if (erros >= maxErros) perdeu();
+    }
+  }
+
+  // Quando o jogador tenta adivinhar a palavra inteira
+  function tentarPalavra() {
+    const tentativa = guessInput.value.trim().toUpperCase();
+    if (!tentativa) return;
+    if (tentativa === palavra) {
+      palavraOculta = palavra.split("");
+      atualizarPalavra();
+      messageDiv.textContent = " Acertou a palavra inteira!";
+      desabilitarTudo();
+      setTimeout(resetarPartida, 3000);
+    } else {
+      erros++;
+      guessInput.value = "";
+      mostrarParteCorpo();
+      if (erros >= maxErros) perdeu();
+    }
+  }
+
+  // Mostra mensagem de derrota
+  function perdeu() {
+    messageDiv.textContent = `Você perdeu! A palavra era: ${palavra}`;
+    desabilitarTudo();
+    setTimeout(resetarPartida, 3000);
+  }
+
+  // Desativa todos os botões e inputs
+  function desabilitarTudo() {
+    lettersDiv.querySelectorAll("button").forEach(btn => btn.disabled = true);
+    guessButton.disabled = true;
+    guessInput.disabled = true;
+  }
+
+  /* ==================== EVENTOS ==================== */
+
+  // Botão de tentativa
+  guessButton.addEventListener("click", tentarPalavra);
+
+  // Pressionar Enter no campo de texto
+  guessInput.addEventListener("keypress", e => {
+    if (e.key === "Enter") tentarPalavra();
+  });
+
+  // Inicia o jogo assim que a página carrega
+  resetarPartida();
+</script>
+</body>
+</html>
